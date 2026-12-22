@@ -36,6 +36,8 @@ export const InstinctMeasurementSchema = z.object({
   verificationStatus: VerificationStatusSchema.optional().default("pending"),
   isDescriptiveOnly: z.boolean().optional().default(false),
   isPrimary: z.boolean().optional().default(false),
+  confidence: z.enum(["high", "medium", "low"]).nullable().optional(),
+  limitations: z.string().nullable().optional(),
   notes: z.string().optional(),
 });
 
@@ -54,6 +56,8 @@ export const InstinctIssueCandidateSchema = z.object({
   description: z.string().min(3),
   originalExample: z.string().min(1),
   correctedExample: z.string().min(1),
+  benchmarkVersion: z.string().min(1).nullable().optional(),
+  markedExample: z.string().min(1).nullable().optional(),
   ruleExplanation: z.string().optional(),
   frequency: z.number().int().min(1),
   priority: IssuePrioritySchema.default("medium"),
@@ -136,6 +140,8 @@ export const CreateIssueSchema = z.object({
   description: z.string().min(5, "Description is required"),
   originalExample: z.string().min(2, "Original example is required"),
   correctedExample: z.string().min(2, "Corrected example is required"),
+  benchmarkVersion: z.string().min(1).nullable().optional(),
+  markedExample: z.string().min(1).nullable().optional(),
   ruleExplanation: z.string().optional(),
   frequency: z.number().int().min(1).default(1),
   priority: IssuePrioritySchema,
