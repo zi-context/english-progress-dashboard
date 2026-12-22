@@ -24,10 +24,16 @@ import { Alert } from "@/components/ui/alert";
 import { DemoDataBanner } from "@/components/shared/demo-data-banner";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
+  ConfidenceBadge,
   EvaluationBadge,
   IssuePriorityBadge,
   IssueStatusBadge,
+  PriorityLevelBadge,
 } from "@/components/shared/status-badge";
+import {
+  CorrectedExampleText,
+  MarkedExampleText,
+} from "@/components/shared/marked-example";
 import { GrammarPanel } from "@/components/categories/panels/grammar-panel";
 import { SentenceConstructionPanel } from "@/components/categories/panels/sentence-construction-panel";
 import { VocabularyActivationPanel } from "@/components/categories/panels/vocabulary-activation-panel";
@@ -243,7 +249,7 @@ export function CategoryDetailTemplate({ slug }: { slug: CategorySlug }) {
             <CardHeader>
               <CardTitle className="text-base">Raw Persisted Measurement Rows</CardTitle>
               <CardDescription>
-                Original numerators, denominators, units, benchmark versions, and verification status preserved verbatim.
+                Original numerators, denominators, units, benchmark versions, confidence, limitations, and verification status preserved verbatim.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
@@ -261,6 +267,8 @@ export function CategoryDetailTemplate({ slug }: { slug: CategorySlug }) {
                       <TableHead className="text-right">Denominator</TableHead>
                       <TableHead>Unit</TableHead>
                       <TableHead>Benchmark Ver.</TableHead>
+                      <TableHead>Confidence</TableHead>
+                      <TableHead>Limitations</TableHead>
                       <TableHead>Status</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -279,6 +287,16 @@ export function CategoryDetailTemplate({ slug }: { slug: CategorySlug }) {
                         </TableCell>
                         <TableCell className="text-xs text-slate-400">{m.unit}</TableCell>
                         <TableCell className="text-xs">{m.benchmarkVersion ?? "—"}</TableCell>
+                        <TableCell>
+                          <ConfidenceBadge confidence={m.confidence} />
+                        </TableCell>
+                        <TableCell className="max-w-[220px] text-xs text-slate-400">
+                          {m.limitations ? (
+                            m.limitations
+                          ) : (
+                            <span className="text-slate-500">not recorded</span>
+                          )}
+                        </TableCell>
                         <TableCell>
                           <Badge variant="neutral">{m.verificationStatus.replace(/_/g, " ")}</Badge>
                         </TableCell>
@@ -317,8 +335,9 @@ export function CategoryDetailTemplate({ slug }: { slug: CategorySlug }) {
                           </span>
                           {issue.title}
                         </CardTitle>
-                        <div className="flex gap-1.5">
+                        <div className="flex flex-wrap gap-1.5">
                           <IssuePriorityBadge priority={issue.priority} />
+                          <PriorityLevelBadge level={issue.level} />
                           <IssueStatusBadge status={issue.status} />
                         </div>
                       </div>
@@ -328,10 +347,16 @@ export function CategoryDetailTemplate({ slug }: { slug: CategorySlug }) {
                       <div className="rounded-md border border-slate-800 bg-[#0d1118] p-3">
                         <div className="text-red-400">
                           <strong className="text-red-300">Original:</strong>{" "}
-                          <span className="line-through">{issue.originalExample}</span>
+                          <span className="line-through">
+                            <MarkedExampleText text={issue.markedExample ?? issue.originalExample} />
+                          </span>
                         </div>
-                        <div className="text-emerald-400 mt-1">
-                          <strong className="text-emerald-300">Corrected:</strong> {issue.correctedExample}
+                        <div className="mt-1 text-slate-300">
+                          <strong className="text-emerald-300">Corrected:</strong>{" "}
+                          <CorrectedExampleText
+                            original={issue.originalExample}
+                            corrected={issue.correctedExample}
+                          />
                         </div>
                         {issue.ruleExplanation && (
                           <div className="text-slate-400 mt-1">
@@ -452,11 +477,14 @@ export function CategoryDetailTemplate({ slug }: { slug: CategorySlug }) {
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <CardTitle className="text-base">{rec.title}</CardTitle>
-                    <Badge variant={rec.status === "active_priority" ? "info" : "neutral"}>
-                      {rec.status === "active_priority"
-                        ? `Active priority #${rec.priorityRank}`
-                        : rec.status.replace(/_/g, " ")}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <PriorityLevelBadge level={rec.level} />
+                      <Badge variant={rec.status === "active_priority" ? "info" : "neutral"}>
+                        {rec.status === "active_priority"
+                          ? `Active priority #${rec.priorityRank}`
+                          : rec.status.replace(/_/g, " ")}
+                      </Badge>
+                    </div>
                   </div>
                   <CardDescription>{rec.identifiedProblem}</CardDescription>
                 </CardHeader>
