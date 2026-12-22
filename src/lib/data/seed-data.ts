@@ -18,6 +18,10 @@ import type {
   SentenceConstructionDetails,
   VocabularyEntry,
 } from "@/types/domain";
+import {
+  deriveIssueLevel,
+  deriveRecommendationLevel,
+} from "@/lib/calculations/metrics";
 
 export const SEED_CATEGORIES: Category[] = [
   {
@@ -812,7 +816,7 @@ export const SEED_MEASUREMENTS: Measurement[] = [
   },
 ];
 
-export const SEED_ISSUES: Issue[] = [
+const ISSUE_SEED_ROWS: Array<Omit<Issue, "level">> = [
   {
     id: "iss-001",
     issueCode: "ISS-001",
@@ -1069,6 +1073,11 @@ export const SEED_ISSUES: Issue[] = [
   },
 ];
 
+export const SEED_ISSUES: Issue[] = ISSUE_SEED_ROWS.map((issue) => ({
+  ...issue,
+  level: deriveIssueLevel(issue),
+}));
+
 export const SEED_ISSUE_EXAMPLES: IssueExample[] = [
   {
     id: "ex-001",
@@ -1237,7 +1246,7 @@ export const SEED_VOCABULARY: VocabularyEntry[] = [
   },
 ];
 
-export const SEED_RECOMMENDATIONS: Recommendation[] = [
+const RECOMMENDATION_SEED_ROWS: Array<Omit<Recommendation, "level">> = [
   {
     id: "rec-001",
     issueId: "iss-001",
@@ -1382,6 +1391,13 @@ export const SEED_RECOMMENDATIONS: Recommendation[] = [
     isDemo: true,
   },
 ];
+
+export const SEED_RECOMMENDATIONS: Recommendation[] = RECOMMENDATION_SEED_ROWS.map(
+  (recommendation) => ({
+    ...recommendation,
+    level: deriveRecommendationLevel(recommendation),
+  })
+);
 
 export const SEED_PRACTICE_SESSIONS: PracticeSession[] = [
   {
