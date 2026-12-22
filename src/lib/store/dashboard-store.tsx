@@ -2,7 +2,12 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { INITIAL_DEMO_STATE } from "@/lib/data/seed-data";
-import { compareAssessmentRuns } from "@/lib/calculations/metrics";
+import {
+  ACTIVE_PRIORITY_MAX,
+  ACTIVE_PRIORITY_MIN,
+  compareAssessmentRuns,
+  deriveIssueLevel,
+} from "@/lib/calculations/metrics";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { makeId, todayIso } from "@/lib/utils";
 import type {
@@ -50,7 +55,7 @@ interface DashboardContextValue {
   approveAssessment: (assessmentId: string, reviewerName: string) => ActionResult;
   deleteAssessment: (assessmentId: string) => void;
   // Issues
-  createIssue: (input: Omit<Issue, "id" | "issueCode" | "categoryId" | "linkedRecommendationIds" | "evidenceReferences" | "firstDetectedDate" | "lastDetectedDate" | "isDemo">) => ActionResult;
+  createIssue: (input: Omit<Issue, "id" | "issueCode" | "categoryId" | "linkedRecommendationIds" | "evidenceReferences" | "firstDetectedDate" | "lastDetectedDate" | "isDemo" | "level">) => ActionResult;
   updateIssue: (issueId: string, patch: Partial<Pick<Issue, "status" | "priority" | "title" | "description" | "ruleExplanation">>) => void;
   deleteIssue: (issueId: string) => void;
   addIssueExample: (input: Omit<IssueExample, "id">) => void;
@@ -219,6 +224,8 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
             denominator: m.denominator ?? null,
             isDescriptiveOnly: m.isDescriptiveOnly,
             isPrimary: m.isPrimary,
+            confidence: m.confidence ?? null,
+            limitations: m.limitations ?? null,
             notes: m.notes,
           })),
           classificationsSnapshot: payload.classifications ?? [],
@@ -270,6 +277,13 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
           const nextNum = prev.issues.length + 1;
           const addedIssues: Issue[] = payload.issues.map((ic, idx) => {
             const cat = prev.categories.find((c) => c.slug === ic.categorySlug) ?? prev.categories[0];
+            const issueScores = {
+              frequency: ic.frequency,
+              severityScore: 3,
+              persistenceScore: 3,
+              communicationImpactScore: 3,
+              professionalRelevanceScore: 3,
+            };
             return {
               id: makeId("iss"),
               issueCode: `ISS-${String(nextNum + idx).padStart(3, "0")}`,
@@ -280,16 +294,15 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
               description: ic.description,
               originalExample: ic.originalExample,
               correctedExample: ic.correctedExample,
+              benchmarkVersion: ic.benchmarkVersion ?? null,
+              markedExample: ic.markedExample ?? null,
               ruleExplanation: ic.ruleExplanation,
-              frequency: ic.frequency,
+              ...issueScores,
               errorRate: null,
               firstDetectedDate: payload.assessment.assessmentDate,
               lastDetectedDate: payload.assessment.assessmentDate,
               priority: ic.priority,
-              severityScore: 3,
-              persistenceScore: 3,
-              communicationImpactScore: 3,
-              professionalRelevanceScore: 3,
+              level: deriveIssueLevel(issueScores),
               easeOfImprovementScore: 3,
               status: "open",
               linkedAssessmentId: assessmentId,
@@ -413,6 +426,8 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
                 : isDescriptiveOnly
                 ? "descriptive_only"
                 : "verified",
+            confidence: refSnap?.confidence ?? null,
+            limitations: refSnap?.limitations ?? null,
             benchmarkId: bm?.id ?? null,
             benchmarkVersion: bm?.version ?? null,
             isDescriptiveOnly,
@@ -483,6 +498,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         | "firstDetectedDate"
         | "lastDetectedDate"
         | "isDemo"
+        | "level"
       >
     ): ActionResult => {
       const id = makeId("iss");
@@ -492,6 +508,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         const today = todayIso();
         const newIssue: Issue = {
           ...input,
+          level: deriveIssueLevel(input),
           id,
           issueCode: `ISS-${String(codeNum).padStart(3, "0")}`,
           categoryId: cat.id,
@@ -677,9 +694,8 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         const activeCount = prev.recommendations.filter(
           (r) => r.status === "active_priority" && r.id !== recId
         ).length;
-        if (status === "active_priority" && activeCount >= 3) {
-          err =
-            "Active priorities are capped at 3 to keep your 20-minute daily plan focused. Demote one active priority first.";
+        if (status === "active_priority" && activeCount >= ACTIVE_PRIORITY_MAX) {
+          err = `Active priorities are capped at ${ACTIVE_PRIORITY_MAX} (the plan says keep this to ${ACTIVE_PRIORITY_MIN} to ${ACTIVE_PRIORITY_MAX}). Demote an active priority first.`;
           return prev;
         }
         return {
