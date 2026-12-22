@@ -492,7 +492,7 @@ export default function OverviewPage() {
               <>
                 <div className="rounded-lg border border-slate-800 bg-[#0d1118] p-3.5">
                   <Badge variant="info" className="mb-2">
-                    Priority #1 of max 3 active
+                    Priority #1 of 3 to 5 active
                   </Badge>
                   <h4 className="text-sm font-semibold text-slate-100">
                     {activeFocusRec.title}
@@ -535,7 +535,7 @@ export default function OverviewPage() {
               </>
             ) : (
               <p className="text-sm text-slate-400">
-                No active priority selected yet. Activate up to three recommendations in Practice Plan.
+                No active priority selected yet. Activate three to five recommendations in Practice Plan.
               </p>
             )}
           </CardContent>
