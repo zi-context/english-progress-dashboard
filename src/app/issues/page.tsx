@@ -27,7 +27,15 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Alert } from "@/components/ui/alert";
 import { DemoDataBanner } from "@/components/shared/demo-data-banner";
 import { EmptyState } from "@/components/shared/empty-state";
-import { IssuePriorityBadge, IssueStatusBadge } from "@/components/shared/status-badge";
+import {
+  IssuePriorityBadge,
+  IssueStatusBadge,
+  PriorityLevelBadge,
+} from "@/components/shared/status-badge";
+import {
+  CorrectedExampleText,
+  MarkedExampleText,
+} from "@/components/shared/marked-example";
 import { CreateIssueSchema } from "@/lib/validation/schemas";
 import { useDashboard } from "@/lib/store/dashboard-store";
 import { formatDate, todayIso } from "@/lib/utils";
@@ -305,7 +313,10 @@ function IssuesContent() {
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-slate-400 line-clamp-1">
-                          {issue.originalExample}
+                          <MarkedExampleText
+                            text={issue.markedExample ?? issue.originalExample}
+                            markedClassName="font-semibold text-red-300"
+                          />
                         </p>
                       </TableCell>
                       <TableCell className="text-xs">
@@ -320,7 +331,10 @@ function IssuesContent() {
                         {formatDate(issue.lastDetectedDate)}
                       </TableCell>
                       <TableCell>
-                        <IssuePriorityBadge priority={issue.priority} />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <IssuePriorityBadge priority={issue.priority} />
+                          <PriorityLevelBadge level={issue.level} />
+                        </div>
                       </TableCell>
                       <TableCell>
                         <IssueStatusBadge status={issue.status} />
@@ -391,11 +405,19 @@ function IssuesContent() {
               <div className="rounded-lg border border-slate-800 bg-[#0d1118] p-3.5 text-xs space-y-1.5">
                 <div>
                   <strong className="text-slate-200">Primary original:</strong>{" "}
-                  <span className="line-through text-red-400">{selectedIssue.originalExample}</span>
+                  <span className="line-through text-red-400">
+                    <MarkedExampleText
+                      text={selectedIssue.markedExample ?? selectedIssue.originalExample}
+                    />
+                  </span>
                 </div>
                 <div>
                   <strong className="text-slate-200">Corrected:</strong>{" "}
-                  <span className="text-emerald-400">{selectedIssue.correctedExample}</span>
+                  <CorrectedExampleText
+                    original={selectedIssue.originalExample}
+                    corrected={selectedIssue.correctedExample}
+                    className="text-slate-300"
+                  />
                 </div>
                 {selectedIssue.ruleExplanation && (
                   <div className="pt-1 text-slate-400">
@@ -404,7 +426,11 @@ function IssuesContent() {
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                <PriorityLevelBadge level={selectedIssue.level} showLabel />
+                <Badge variant="outline">
+                  Benchmark: {selectedIssue.benchmarkVersion ?? "not recorded"}
+                </Badge>
                 <Badge variant="neutral">Frequency: {selectedIssue.frequency}</Badge>
                 {selectedIssue.errorRate !== null && selectedIssue.errorRate !== undefined && (
                   <Badge variant="outline">
