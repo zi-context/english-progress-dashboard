@@ -101,4 +101,4 @@ npm run build
 
 ## Workflow
 
-`Assessment → Run A/B Comparison & Approval → Verified Measurements → Grouped Issues → Priority Recommendations (max 3) → 20-Min Daily Practice → Reassessment → Progress`
+`Assessment → Run A/B Comparison & Approval → Verified Measurements → Grouped Issues → Priority Recommendations (3 to 5 active) → 20-Min Daily Practice → Reassessment → Progress`
