@@ -25,6 +25,26 @@ This document defines the validated JSON payload accepted by the **Assessments â
 4. **Within-Turn Pauses Only**: Fluency `long_pause_count` and `total_pause_duration_seconds` must exclude silence between separate speaking turns.
 5. **Descriptive Metrics**: Flag exploratory or descriptive metrics (e.g., `subordination_pct`, `vocab_range_b2_plus_pct`, `and_chain_proxy_pct`) with `isDescriptiveOnly: true`.
 
+## Measurement Confidence & Limitations
+
+Each entry in `measurements` may carry:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `confidence` | `"high" \| "medium" \| "low"` | No | How much the measurement can be trusted. Unset renders as "not recorded". |
+| `limitations` | `string` | No | Known weaknesses of the method or data behind the number. Unset renders as "not recorded". |
+
+Both are preserved on the verified measurement created when an assessment is approved.
+
+## Issue Benchmark Version & Marked Example
+
+Each entry in `issues` may carry:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `benchmarkVersion` | `string` | No | Versioned benchmark the issue was measured against. |
+| `markedExample` | `string` | No | The original sentence with the differing words wrapped in `**double asterisks**`. Falls back to `originalExample` when absent. |
+
 ## Minimal Example Payload
 
 ```json
