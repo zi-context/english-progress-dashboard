@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   AlertOctagon,
+  AlertTriangle,
   Calendar,
   CheckCircle2,
   Clock,
@@ -30,7 +31,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { DemoDataBanner } from "@/components/shared/demo-data-banner";
-import { calculateRecommendationPriorityScore } from "@/lib/calculations/metrics";
+import { PriorityLevelBadge } from "@/components/shared/status-badge";
+import {
+  ACTIVE_PRIORITY_MAX,
+  ACTIVE_PRIORITY_MIN,
+  calculateRecommendationPriorityScore,
+} from "@/lib/calculations/metrics";
 import { useDashboard } from "@/lib/store/dashboard-store";
 import { formatDate, todayIso } from "@/lib/utils";
 import type { RecommendationStatus } from "@/types/domain";
@@ -125,12 +131,21 @@ export default function PracticePlanPage() {
           Practice Plan
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Designed for <strong className="text-slate-200">~20 minutes per day</strong>. Active priorities are strictly capped at <strong className="text-slate-200">3</strong> and linked directly to verified issues.
+          Designed for <strong className="text-slate-200">~20 minutes per day</strong>. Active priorities are capped at <strong className="text-slate-200">{ACTIVE_PRIORITY_MAX}</strong>, and the plan says keep this to <strong className="text-slate-200">{ACTIVE_PRIORITY_MIN} to {ACTIVE_PRIORITY_MAX}</strong>. Every priority is linked directly to a verified issue.
         </p>
       </div>
 
       <DemoDataBanner compact />
 
+      {activePriorities.length > ACTIVE_PRIORITY_MIN && (
+        <Alert variant="warning" className="text-xs">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+          <span>
+            {activePriorities.length} active priorities. The plan says keep this to{" "}
+            {ACTIVE_PRIORITY_MIN} to {ACTIVE_PRIORITY_MAX}.
+          </span>
+        </Alert>
+      )}
       {capError && (
         <Alert variant="warning" className="text-xs">
           <AlertOctagon className="h-4 w-4 shrink-0 mt-0.5" />
@@ -259,11 +274,11 @@ export default function PracticePlanPage() {
         </CardContent>
       </Card>
 
-      {/* Active Priorities (Max 3) */}
+      {/* Active Priorities (3-5) */}
       <section className="space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="text-lg font-semibold text-slate-100">
-            Active Priorities ({activePriorities.length} / 3 max)
+            Active Priorities ({activePriorities.length} / {ACTIVE_PRIORITY_MAX} max)
           </h2>
           <span className="text-xs text-slate-400">
             Ranked by frequency, severity, persistence, communication impact, professional relevance &amp; ease.
@@ -277,7 +292,10 @@ export default function PracticePlanPage() {
               <Card key={rec.id} className="flex flex-col border-blue-500/35">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="info">Priority #{rec.priorityRank}</Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="info">Priority #{rec.priorityRank}</Badge>
+                      <PriorityLevelBadge level={rec.level} />
+                    </div>
                     <span className="text-xs text-slate-400 tabular-nums">
                       Score {score}/100
                     </span>
@@ -336,7 +354,7 @@ export default function PracticePlanPage() {
             Queued / Completed Recommendations ({queuedRecs.length})
           </CardTitle>
           <CardDescription>
-            Promote an item only after demoting one of the 3 active priorities.
+            Promote an item only after demoting an active priority. The plan allows {ACTIVE_PRIORITY_MIN} to {ACTIVE_PRIORITY_MAX} at once.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
