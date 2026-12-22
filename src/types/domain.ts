@@ -25,6 +25,8 @@ export type MeasurementVerificationStatus =
   | "not_assessed"
   | "descriptive_only";
 export type IssuePriority = "high" | "medium" | "low";
+export type MeasurementConfidence = "high" | "medium" | "low";
+export type PriorityLevel = "P1" | "P2" | "P3";
 export type IssueStatus = "open" | "practising" | "improving" | "resolved";
 export type VocabularyBankType = "activation" | "precision";
 export type VocabularyStatus = "new" | "learning" | "practising" | "active";
@@ -123,6 +125,8 @@ export interface RunMetricSnapshot {
   denominator?: number | null;
   isDescriptiveOnly?: boolean;
   isPrimary?: boolean;
+  confidence?: MeasurementConfidence | null;
+  limitations?: string | null;
   notes?: string;
 }
 
@@ -162,6 +166,10 @@ export interface Measurement {
   numerator: number | null;
   denominator: number | null;
   verificationStatus: MeasurementVerificationStatus;
+  /** How much the measurement can be trusted (assessment plan: every measurement carries confidence). */
+  confidence?: MeasurementConfidence | null;
+  /** Known weaknesses of the measurement method or data (assessment plan: every measurement carries limitations). */
+  limitations?: string | null;
   benchmarkId?: string | null;
   benchmarkVersion?: string | null;
   isDescriptiveOnly: boolean;
@@ -195,6 +203,10 @@ export interface Issue {
   description: string;
   originalExample: string;
   correctedExample: string;
+  /** Versioned benchmark the issue was measured against, when recorded. */
+  benchmarkVersion?: string | null;
+  /** The original sentence with the differing words wrapped in **double asterisks**. */
+  markedExample?: string | null;
   ruleExplanation?: string;
   frequency: number;
   errorRate?: number | null;
@@ -202,6 +214,8 @@ export interface Issue {
   firstDetectedDate: string;
   lastDetectedDate: string;
   priority: IssuePriority;
+  /** P1/P2/P3 band derived from the weighted priority score (>=70 P1, >=45 P2, otherwise P3). */
+  level: PriorityLevel;
   severityScore: number; // 1-5
   persistenceScore: number; // 1-5
   communicationImpactScore: number; // 1-5
@@ -254,6 +268,8 @@ export interface Recommendation {
   verificationDate?: string;
   result?: string;
   status: RecommendationStatus;
+  /** P1/P2/P3 band derived from the weighted recommendation score (>=70 P1, >=45 P2, otherwise P3). */
+  level: PriorityLevel;
   priorityRank?: number | null;
   estimatedMinutesPerDay: number;
   frequencyScore: number;
