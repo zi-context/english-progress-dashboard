@@ -7,7 +7,7 @@ Assessment (Run A + Run B)
   → Discrepancy Review & Human Approval (Audit Logged)
     → Verified Measurements (Raw Numerator / Denominator + Versioned Provisional Benchmarks)
       → Grouped Issues & Supporting Examples
-        → Priority Recommendations (Max 3 Active)
+        → Priority Recommendations (3 to 5 Active)
           → 20-Minute Daily Practice Sessions
             → Reassessment & Verification Results
               → Progress Analysis (Zero Fabricated Trends)
@@ -30,12 +30,14 @@ Assessment (Run A + Run B)
 ## Analytical Integrity Guarantees
 
 - **No composite average**: The 7 categories remain independent; no single blended score hides category-specific weaknesses.
+- **Confidence & limitations**: Every measurement can carry a `confidence` (`high`/`medium`/`low`) and free-text `limitations`. Seeded rows leave both unset and render as "not recorded".
+- **P1 / P2 / P3 levels**: Issues and recommendations carry a level derived from their existing weighted score (>= 70 P1, >= 45 P2, otherwise P3).
 - **Explicit unassessed states**: Vocabulary Activation, Vocabulary Precision, and Conciseness reformulation display `"Not assessed"` until real evidence is supplied.
 - **Provisional benchmarks**: Versioned in the `benchmarks` table independently of historical `measurements`, so updating a target never rewrites past assessments.
 - **Immutable dual runs**: `assessment_runs` keeps Run A and Run B payloads untouched. A PostgreSQL trigger (`prevent_immutable_run_mutation`) prevents in-place overwrites in Supabase, and the local store preserves original run snapshots unchanged.
 - **No auto-averaging**: Run A vs Run B discrepancies require explicit human selection (`A`, `B`, or `manual_override`) with an audit reason logged to `audit_logs`.
 - **Spontaneous-use gate**: Both Zod validation and a PostgreSQL `CHECK` constraint prevent marking a vocabulary entry `active` unless `spontaneous_use_verified` is `true`.
-- **3-priority cap**: The Practice Plan enforces a maximum of 3 `active_priority` recommendations so daily 20-minute practice remains focused.
+- **3 to 5 priority cap**: The Practice Plan allows three to five `active_priority` recommendations. It warns from the fourth upward and blocks a sixth, so daily 20-minute practice stays focused.
 
 ## Directory Structure
 
@@ -52,8 +54,8 @@ src/
       [slug]/page.tsx            # Reusable 5-tab category detail view
     issues/page.tsx              # Grouped issues database & detail drawer
     vocabulary/page.tsx          # Activation & Precision vocabulary banks
-    practice/page.tsx            # 3-priority plan & 20-minute daily session tracker
-    reports/page.tsx             # 6 report views & CSV/JSON dataset exports
+    practice/page.tsx            # 3 to 5 priority plan & 20-minute daily session tracker
+    reports/page.tsx             # plan deliverables A-J, 6 report views & CSV/JSON exports
     settings/page.tsx            # Benchmarks manager, Instinct contract, audit log
   components/
     ui/                          # shadcn/ui primitives
