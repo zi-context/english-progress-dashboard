@@ -12,6 +12,8 @@ import type {
   EvaluationStatus,
   IssuePriority,
   IssueStatus,
+  MeasurementConfidence,
+  PriorityLevel,
   VocabularyStatus,
 } from "@/types/domain";
 
@@ -91,6 +93,48 @@ export function IssuePriorityBadge({ priority }: { priority: IssuePriority }) {
     <Badge variant="neutral">
       <Info className="h-3 w-3" />
       Low
+    </Badge>
+  );
+}
+
+const LEVEL_LABELS: Record<PriorityLevel, string> = {
+  P1: "P1 · highest",
+  P2: "P2 · medium",
+  P3: "P3 · lowest",
+};
+
+/**
+ * P1 / P2 / P3 chip derived from the weighted priority score, shown next to the
+ * existing high/medium/low priority badge.
+ */
+export function PriorityLevelBadge({
+  level,
+  showLabel = false,
+}: {
+  level: PriorityLevel;
+  showLabel?: boolean;
+}) {
+  const variant = level === "P1" ? "danger" : level === "P2" ? "warning" : "neutral";
+  return (
+    <Badge variant={variant} title={`Priority level ${level}`}>
+      {showLabel ? LEVEL_LABELS[level] : level}
+    </Badge>
+  );
+}
+
+export function ConfidenceBadge({
+  confidence,
+}: {
+  confidence: MeasurementConfidence | null | undefined;
+}) {
+  if (!confidence) {
+    return <span className="text-xs text-slate-500">not recorded</span>;
+  }
+  const variant =
+    confidence === "high" ? "success" : confidence === "medium" ? "warning" : "danger";
+  return (
+    <Badge variant={variant} className="capitalize">
+      {confidence}
     </Badge>
   );
 }
