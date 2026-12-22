@@ -212,7 +212,7 @@ create table if not exists public.vocabulary_entries (
   )
 );
 
--- 9. recommendations (linked to verified issues; active priorities capped at 3 in app logic)
+-- 9. recommendations (linked to verified issues; 3 to 5 active priorities, capped at 5 in app logic)
 create table if not exists public.recommendations (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete cascade,
