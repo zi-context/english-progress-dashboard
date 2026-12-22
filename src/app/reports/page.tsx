@@ -21,10 +21,13 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DemoDataBanner } from "@/components/shared/demo-data-banner";
 import {
+  PLAN_DELIVERABLES,
   buildFullDatasetExport,
+  buildPlanDeliverable,
   buildReportRows,
   rowsToCsv,
   triggerDownload,
+  type PlanDeliverableKey,
 } from "@/lib/export/exporters";
 import { useDashboard } from "@/lib/store/dashboard-store";
 
@@ -41,7 +44,7 @@ const REPORT_LABELS: Record<ReportTab, { title: string; description: string }> =
   },
   issue: {
     title: "Issue Report",
-    description: "All grouped recurring weaknesses, error rates, priorities, and original/corrected examples.",
+    description: "All grouped recurring weaknesses, error rates, priorities, levels, and original/corrected examples.",
   },
   vocabulary: {
     title: "Vocabulary Report",
@@ -85,6 +88,23 @@ export default function ReportsPage() {
     );
   }
 
+  function downloadPlanDeliverable(key: PlanDeliverableKey, format: "csv" | "json") {
+    const deliverable = buildPlanDeliverable(state, key, new Date().toISOString());
+    if (format === "csv") {
+      triggerDownload(
+        rowsToCsv(deliverable.headers, deliverable.rows),
+        `english-dashboard-${key}.csv`,
+        "text/csv;charset=utf-8;"
+      );
+      return;
+    }
+    triggerDownload(
+      JSON.stringify(deliverable.jsonData, null, 2),
+      `english-dashboard-${key}.json`,
+      "application/json"
+    );
+  }
+
   function downloadFullBundle() {
     triggerDownload(
       JSON.stringify(buildFullDatasetExport(state), null, 2),
@@ -111,6 +131,61 @@ export default function ReportsPage() {
       </div>
 
       <DemoDataBanner compact />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Assessment plan deliverables</CardTitle>
+          <CardDescription>
+            The ten deliverables the plan requires, in plan order. Each one exports its own CSV and JSON of the data behind it.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          <ul className="divide-y divide-slate-800">
+            {PLAN_DELIVERABLES.map((deliverable) => {
+              const { rows: deliverableRows } = buildPlanDeliverable(state, deliverable.key);
+              return (
+                <li
+                  key={deliverable.key}
+                  className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-100">{deliverable.label}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">{deliverable.description}</p>
+                    <p className="mt-1 text-[11px] text-slate-500 tabular-nums">
+                      {deliverableRows.length} row{deliverableRows.length === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => downloadPlanDeliverable(deliverable.key, "csv")}
+                    >
+                      <FileSpreadsheet className="h-4 w-4" />
+                      CSV
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => downloadPlanDeliverable(deliverable.key, "json")}
+                    >
+                      <FileJson className="h-4 w-4" />
+                      JSON
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </CardContent>
+      </Card>
+
+      <div>
+        <h2 className="text-lg font-semibold text-slate-100">Other report views</h2>
+        <p className="mt-1 text-sm text-slate-400">
+          The original dataset views, kept alongside the plan deliverables.
+        </p>
+      </div>
 
       <Tabs value={reportType} onValueChange={(v) => setReportType(v as ReportTab)}>
         <TabsList>
