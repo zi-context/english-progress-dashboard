@@ -4,10 +4,15 @@ import type {
   EvaluationStatus,
   Issue,
   Measurement,
+  PriorityLevel,
   Recommendation,
   RunClassificationDisagreement,
   RunMetricDiscrepancy,
 } from "@/types/domain";
+
+/** The assessment plan allows three to five active priority recommendations. */
+export const ACTIVE_PRIORITY_MIN = 3;
+export const ACTIVE_PRIORITY_MAX = 5;
 
 export function roundTo(value: number, decimals = 2): number {
   const factor = Math.pow(10, decimals);
@@ -226,6 +231,42 @@ export function calculateRecommendationPriorityScore(rec: Pick<
     rec.professionalRelevanceScore * 0.15 +
     rec.easeOfImprovementScore * 0.12;
   return roundTo((weighted / 5) * 100, 1);
+}
+
+/**
+ * P1 / P2 / P3 band for a weighted score on the 0-100 scale:
+ * score >= 70 is P1, >= 45 is P2, otherwise P3.
+ */
+export function priorityLevelFromScore(score: number): PriorityLevel {
+  if (!Number.isFinite(score)) return "P3";
+  if (score >= 70) return "P1";
+  if (score >= 45) return "P2";
+  return "P3";
+}
+
+/** Issue level derived from the existing weighted issue score. */
+export function deriveIssueLevel(issue: Pick<
+  Issue,
+  | "frequency"
+  | "severityScore"
+  | "persistenceScore"
+  | "communicationImpactScore"
+  | "professionalRelevanceScore"
+>): PriorityLevel {
+  return priorityLevelFromScore(calculateIssuePriorityScore(issue));
+}
+
+/** Recommendation level derived from the existing weighted recommendation score. */
+export function deriveRecommendationLevel(rec: Pick<
+  Recommendation,
+  | "frequencyScore"
+  | "severityScore"
+  | "persistenceScore"
+  | "communicationImpactScore"
+  | "professionalRelevanceScore"
+  | "easeOfImprovementScore"
+>): PriorityLevel {
+  return priorityLevelFromScore(calculateRecommendationPriorityScore(rec));
 }
 
 export interface RunComparisonResult {
